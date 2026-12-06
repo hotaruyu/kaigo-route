@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="巡回ルート">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16zm0 22a6 6 0 110-12 6 6 0 010 12z' fill='%23fff'/%3E%3C/svg%3E">
+<title>介護事業所 巡回ルートプランナー</title>
+<style>
+:root{--brand:#0f766e;--brand-d:#115e59;--brand-l:#ccfbf1;--accent:#2563eb;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--warn:#b45309;--danger:#dc2626;--ok:#15803d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+h2,h3{margin:0}
+a{color:var(--accent)}
+#printSheet{display:none}
+#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+#panel{width:400px;flex:none;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);z-index:20;min-height:0}
+#mapWrap{flex:1;position:relative;min-width:0;background:#e5eef0}
+#mapCanvas{position:absolute;inset:0}
+.sheet-handle{display:none}
+#topbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--brand),#0e9488);color:#fff}
+.brand{font-weight:800;font-size:16px;flex:1;min-width:0;line-height:1.25}
+.brand small{display:block;font-weight:500;font-size:11px;opacity:.9}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.2);white-space:nowrap}
+.badge.live{background:#bbf7d0;color:#14532d}
+#tabs{display:flex;border-bottom:1px solid var(--line);background:#fff;flex:none}
+#tabs button{flex:1;min-height:48px;border:0;background:none;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+#tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+#tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--brand);color:#fff;font-size:12px}
+#panelBody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 24px;min-height:0}
+.tabpane{display:none}.tabpane.on{display:block}
+.btn{min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--text);text-align:center;line-height:1.2}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger);border-color:#fecaca}
+.btn.block{display:flex;width:100%}
+.btn.sm{min-height:44px;padding:0 12px;font-size:13px}
+.btn.on{background:var(--brand-l);border-color:var(--brand);color:var(--brand-d)}
+.hd-btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff;font-size:13px;padding:0 10px}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row.wrap{flex-wrap:wrap}.row>.btn{flex:1}
+.stack{display:grid;gap:8px;margin:8px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;margin:10px 0}
+.card h3{font-size:14px;margin-bottom:8px;color:var(--brand-d)}
+.status{font-size:13px;color:var(--muted);margin:6px 0}
+input[type=search],input[type=text],input[type=time],input[type=number],input[type=password],select{width:100%;min-height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #99f6e4;outline-offset:1px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #94a3b8;border-radius:14px;padding:16px;text-align:center;cursor:pointer;background:#f1f5f9;min-height:88px}
+.drop.over{background:var(--brand-l);border-color:var(--brand)}
+.drop small{color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.fac{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;padding:4px 6px}
+.fac.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-l)}
+.fac .chk{width:44px;height:44px;display:grid;place-items:center;flex:none;cursor:pointer}
+.fac .chk input{width:24px;height:24px;accent-color:var(--brand)}
+.fac-main{flex:1;min-width:0;min-height:44px;padding:4px 0;cursor:pointer}
+.fac-name{font-weight:700;font-size:14px;line-height:1.3}
+.fac-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#e0f2fe;color:#075985;margin-right:4px}
+.tag.warn{background:#fef3c7;color:var(--warn)}.tag.sample{background:#ede9fe;color:#5b21b6}
+.bulk{position:sticky;bottom:-24px;padding:8px 0 12px;background:linear-gradient(transparent,#fff 30%);z-index:3}
+.seg{display:flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:#fff;font-weight:600;cursor:pointer;border-right:1px solid #cbd5e1}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brand);color:#fff}
+.suggest{display:grid;gap:6px;margin-top:6px}
+.suggest .btn{justify-content:flex-start;text-align:left;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:12px;color:var(--muted);display:block}
+.start-info{padding:8px 10px;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:13px;margin-top:8px}
+.start-info.none{background:#fff7ed;color:var(--warn)}
+.visit{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;padding:6px;position:relative;touch-action:pan-y}
+.visit.dragging{z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.25);background:#f0fdfa;transition:none}
+.visit.shift{transition:transform .15s}
+.visit.sel{border-color:var(--brand)}
+.drag{width:36px;flex:none;display:grid;place-items:center;color:#94a3b8;font-size:20px;cursor:grab;touch-action:none;user-select:none}
+.num{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;align-self:center;font-size:14px}
+.visit .info{flex:1;min-width:0;padding:2px 4px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.visit .leg{font-size:12px;color:var(--accent);font-weight:600}
+.visit .ctl{display:flex;gap:4px;flex:none}
+.ibtn{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;padding:0}
+.ibtn:disabled{opacity:.3}
+.endrow{border:1px dashed #94a3b8;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:13px;color:var(--muted)}
+.summary{background:var(--brand-l);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.summary b{font-size:18px;color:var(--brand-d)}
+.empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:14px}
+dl.kv{display:grid;grid-template-columns:7.5em 1fr;gap:6px 8px;margin:10px 0;font-size:14px}
+dl.kv dt{color:var(--muted);font-size:13px}dl.kv dd{margin:0;word-break:break-all}
+.note{font-size:12px;color:var(--muted);margin:6px 0}
+.map-tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.map-tools .ibtn{box-shadow:0 2px 8px rgba(0,0,0,.25);border:0;width:44px;height:44px;font-size:20px}
+#mapNotice{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,255,255,.95);border-radius:10px;padding:6px 10px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.2);max-width:calc(100% - 80px)}
+#mapNotice:empty{display:none}
+.pin-dot{width:40px;height:40px;display:grid;place-items:center;transform:translateY(50%);cursor:pointer}
+.pin-dot i{width:16px;height:16px;border-radius:50%;background:#64748b;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pin-dot.sel i{width:22px;height:22px;background:#f59e0b}
+.pin-num{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translateY(50%);cursor:pointer;font-size:15px}
+.pin-num.sel{background:#f59e0b}
+.pin-start{padding:4px 10px;border-radius:8px;background:#16a34a;color:#fff;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:translateY(50%);font-size:13px}
+#pvSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:100;display:grid;gap:8px;width:min(92vw,460px);pointer-events:none}
+#toast div{background:#0f172a;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#toast .warn{background:#b45309}#toast .error{background:#b91c1c}#toast .ok{background:#15803d}
+dialog{border:0;border-radius:16px;padding:0;width:min(94vw,520px);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+.dlg{padding:18px;display:grid;gap:10px}
+.keyitem{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.keyitem label{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.keyitem input{width:22px;height:22px;accent-color:var(--brand)}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+/* ---- スマホ: ボトムシート ---- */
+@media (max-width:767px){
+  #app{display:block}
+  #mapWrap{position:fixed;inset:0;height:100vh;height:100dvh}
+  #panel{position:fixed;left:0;right:0;bottom:0;width:100%;height:46vh;border-right:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);transition:height .25s ease;padding-bottom:env(safe-area-inset-bottom)}
+  .sheet-handle{display:flex;justify-content:center;align-items:center;height:26px;flex:none;touch-action:none;cursor:grab}
+  .sheet-handle span{width:44px;height:5px;border-radius:3px;background:#cbd5e1}
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:30;border-radius:0 0 14px 14px;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top))}
+  .brand small{display:none}
+  .map-tools{top:calc(64px + env(safe-area-inset-top))}
+  #mapNotice{top:calc(64px + env(safe-area-inset-top))}
+  #panelBody{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  #toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
+}
+</style>
+<style id="printCss"></style>
+</head>
+<body>
+<div id="printSheet"></div>
+<div id="app">
+  <aside id="panel" data-snap="mid">
+    <div class="sheet-handle" id="sheetHandle" aria-label="パネルの高さを変更"><span></span></div>
+    <header id="topbar">
+      <div class="brand">🚗 介護巡回ルート<small>事業所を最短ルートで巡回</small></div>
+      <span class="badge" id="modeBadge">プレビュー</span>
+      <button class="btn hd-btn" data-act="keyDlg" id="btnKey">🔑 APIキー設定</button>
+    </header>
+    <nav id="tabs" role="tablist">
+      <button data-act="tab" data-tab="fac" class="on" role="tab">① 事業所<span class="cnt" id="cntFac">0</span></button>
+      <button data-act="tab" data-tab="route" role="tab">② ルート<span class="cnt" id="cntVisit">0</span></button>
+      <button data-act="tab" data-tab="detail" role="tab">③ 詳細</button>
+    </nav>
+    <div id="panelBody">
+      <!-- ① 事業所 -->
+      <section id="tab-fac" class="tabpane on">
+        <div class="card" style="margin-top:0">
+          <h3>🏛 香川県オープンデータから取得</h3>
+          <div class="note" style="margin-top:0">香川県「介護保険サービス指定事業所一覧」の<b>最新版</b>を自動で探して取り込みます（出典：香川県オープンデータ／CC BY）。緯度経度は含まれないため、訪問リストに追加した時にAPIキーで住所から位置を調べます。</div>
+          <div id="kgInfo" class="status"></div>
+          <button class="btn primary block" data-act="kgLoad">最新データを確認する</button>
+          <div id="kgBox"></div>
+        </div>
+        <label id="drop" class="drop" for="csvFile">
+          <strong>📄 厚労省オープンデータCSVを読み込む</strong>
+          <span>ここにドロップ／タップしてファイル選択</span>
+          <small>Shift-JIS・UTF-8 自動判定（複数ファイル可）</small>
+        </label>
+        <input id="csvFile" type="file" accept=".csv,.txt,text/csv" multiple hidden>
+        <div class="row wrap">
+          <button class="btn primary" data-act="sample">🧪 サンプル6件をロード</button>
+          <button class="btn" data-act="sampleCsv">サンプルCSV保存</button>
+          <button class="btn danger" data-act="clearFac">全削除</button>
+        </div>
+        <div id="facStatus" class="status"></div>
+        <div class="stack">
+          <input id="q" type="search" placeholder="キーワード（事業所名・住所・法人名・番号）" autocomplete="off">
+          <select id="svc"><option value="">サービス種別：すべて</option></select>
+        </div>
+        <div class="row"><span id="facCount" class="status" style="flex:1;margin:0"></span><button class="btn sm" data-act="geoFill" id="btnGeoFill" style="flex:none">📍 座標を補完</button></div>
+        <ul id="facList" class="list"></ul>
+        <button id="btnMore" class="btn block" data-act="more" hidden>さらに表示</button>
+        <div class="bulk" id="bulkBar" hidden><button class="btn primary block" data-act="bulkAdd" id="btnBulk"></button></div>
+      </section>
+
+      <!-- ② ルート -->
+      <section id="tab-route" class="tabpane">
+        <div class="card">
+          <h3>出発地</h3>
+          <div class="seg" id="startSeg">
+            <button data-act="startmode" data-v="gps">📍 現在地(GPS)</button>
+            <button data-act="startmode" data-v="addr">🏢 住所・事業所</button>
+          </div>
+          <div id="startGps" style="margin-top:8px"><button class="btn block" data-act="gps">現在地を取得して出発地に設定</button></div>
+          <div id="startAddr" style="margin-top:8px" hidden>
+            <input id="startQ" type="text" placeholder="住所 または 事業所名を入力" autocomplete="off">
+            <div class="suggest" id="startSuggest"></div>
+            <button class="btn block" data-act="addrSearch" style="margin-top:8px">🔎 この住所で出発地を検索</button>
+          </div>
+          <div id="startInfo" class="start-info none">出発地が未設定です</div>
+        </div>
+        <div class="card">
+          <h3>帰着地・時間設定</h3>
+          <div class="seg" id="rtSeg">
+            <button data-act="rtmode" data-v="1">↩ 出発地に戻る（周回）</button>
+            <button data-act="rtmode" data-v="0">→ 最終訪問地で終了（片道）</button>
+          </div>
+          <div class="grid2" style="margin-top:10px">
+            <div><label for="startTime">出発時刻</label><input id="startTime" type="time" value="09:00"></div>
+            <div><label for="dwell">1件の滞在時間（分）</label><input id="dwell" type="number" min="0" max="480" step="5" value="30" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between"><h3 style="font-size:15px">訪問リスト <span id="visitCnt" class="status"></span></h3><button class="btn sm danger" data-act="clearVisit" style="flex:none">空にする</button></div>
+        <div class="note">☰ をドラッグ、または ↑↓ ボタンで順序を変更できます。</div>
+        <ol id="visitList" class="list"></ol>
+        <div class="stack">
+          <button class="btn primary block" data-act="calcOpt" id="btnOpt" style="min-height:52px;font-size:16px">⚡ 最短ルートを計算</button>
+          <button class="btn block" data-act="calcKeep" id="btnKeep">この順序のままルート計算</button>
+        </div>
+        <div id="summary"></div>
+        <div class="stack" id="navBox"></div>
+        <div class="row wrap">
+          <button class="btn" data-act="print">🖨 印刷（A4）</button>
+          <button class="btn" data-act="share">📤 ルートを共有/コピー</button>
+        </div>
+      </section>
+
+      <!-- ③ 詳細 -->
+      <section id="tab-detail" class="tabpane"><div id="detailBox"></div></section>
+    </div>
+  </aside>
+
+  <main id="mapWrap">
+    <div id="mapCanvas"></div>
+    <div id="mapNotice"></div>
+    <div class="map-tools">
+      <button class="ibtn" data-act="locate" title="現在地を出発地に設定" aria-label="現在地">📍</button>
+      <button class="ibtn" data-act="fitMap" title="全体表示" aria-label="全体表示">⤢</button>
+      <button class="ibtn" data-act="zoomIn" id="zIn" aria-label="拡大" hidden>＋</button>
+      <button class="ibtn" data-act="zoomOut" id="zOut" aria-label="縮小" hidden>－</button>
+    </div>
+  </main>
+</div>
+<div id="toast" aria-live="polite"></div>
+
+<dialog id="keyDlg">
+  <div class="dlg">
+    <h2>🔑 Google Maps APIキー設定</h2>
+    <p class="note" style="font-size:13px;margin:0">APIキーはこのブラウザの <code>localStorage</code> にのみ保存され、サーバーへは送信されません（Googleの各APIへの直接通信を除く）。キーが無くてもダミーデータで動作確認できる<b>プレビューモード</b>で使えます。</p>
+    <div id="keyList" class="stack"></div>
+    <div class="stack" style="border-top:1px solid var(--line);padding-top:10px">
+      <input id="keyName" type="text" placeholder="名前（例：自分用・事業所用）" autocomplete="off">
+      <input id="keyVal" type="password" placeholder="AIza から始まるAPIキー" autocomplete="off" spellcheck="false">
+      <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="keyShow" style="width:22px;height:22px"> キーを表示</label>
+      <button class="btn primary block" data-act="keySave">保存して使用（再読み込み）</button>
+    </div>
+    <div class="row wrap">
+      <button class="btn" data-act="keyPreview">プレビューモードで使う</button>
+      <button class="btn" data-act="keyClose">閉じる</button>
+    </div>
+    <p class="note" style="margin:0">必要なAPI：Maps JavaScript API / Routes API / Places API / Geocoding API。HTTPリファラー制限を設定したキー推奨。ファイルを直接開く（file://）場合はリファラーが送られないため、<code>python3 -m http.server</code> 等で配信してください。</p>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+/* =====================================================================
+ * 介護事業所 巡回ルートプランナー（単一ファイル／ブラウザ完結）
+ * ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('kr.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('kr.' + k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const MAX_STOPS = 10;
+const numOf = f => f.no || f.id;
+const PREF = ['','北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const KAIGO_BASE = 'https://www.kaigokensaku.mhlw.go.jp/';
+
+/* ---------------- 状態 ---------------- */
+const S = {
+  facilities: LS.get('facilities', []),
+  visit: LS.get('visit', []),
+  start: LS.get('start', null),
+  settings: Object.assign({ roundTrip: true, startTime: '09:00', dwell: 30, startMode: 'gps' }, LS.get('settings', {})),
+  keys: LS.get('keys', []),
+  activeKey: LS.get('activeKey', 0),
+  preview: LS.get('preview', false),
+  route: null, selected: null, tab: 'fac', q: '', svc: '', checked: new Set(), shown: 100, busy: false, snap: 'mid', gmFailed: false
+};
+let F = new Map(), K = new Map(), MAP = null;
+
+const norm = s => String(s ?? '').normalize('NFKC').toLowerCase();
+const hasCoord = f => f && Number.isFinite(f.lat) && Number.isFinite(f.lng);
+const isLive = () => !S.preview && !!S.keys[S.activeKey]?.key;
+const isGM = () => MAP === GMap;
+const isMobile = () => matchMedia('(max-width:767px)').matches;
+const isPrinting = () => document.body.classList.contains('printing');
+function rebuildIndex() {
+  F = new Map(); K = new Map();
+  for (const f of S.facilities) { F.set(f.id, f); K.set(f.id, norm([f.name, f.corp, f.service, f.address, f.no || f.id, f.tel].join(' '))); }
+}
+function saveFac() { if (!LS.set('facilities', S.facilities)) toast('データ量が大きく localStorage に保存できませんでした（このタブ内のみ保持）', 'warn'); }
+function saveAll() { LS.set('visit', S.visit); LS.set('start', S.start); LS.set('settings', S.settings); }
+function toast(msg, type = '') {
+  const d = document.createElement('div'); d.textContent = msg; if (type) d.className = type;
+  $('#toast').appendChild(d); setTimeout(() => d.remove(), type === 'error' ? 6500 : 3500);
+}
+const hav = (a, b) => {
+  const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+const fmtMin = sec => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)}時間${String(m % 60).padStart(2, '0')}分` : `${m}分`; };
+const fmtKm = m => (m / 1000).toFixed(1) + ' km';
+const hhmm = min => { const t = Math.round(min); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(((t % 60) + 60) % 60).padStart(2, '0'); };
+const toMin = s => { const [h, m] = String(s || '09:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const prefOf = id => { const p = Number(String(id).slice(0, 2)); return p >= 1 && p <= 47 ? p : 0; };
+
+/* ---------------- サンプルデータ（香川県高松市・架空） ---------------- */
+const SAMPLE = [
+  ['3770190011','デイサービスセンター さぬきの里','社会福祉法人 さぬき福祉会','通所介護','香川県高松市番町1丁目8-15','087-000-0011',34.3445,134.0469,'30名'],
+  ['3770190029','ホームヘルプ ひだまり屋島','株式会社 ひだまりケア','訪問介護','香川県高松市屋島西町2260','087-000-0029',34.3600,134.0950,'—'],
+  ['3770190037','特別養護老人ホーム 栗林の郷','社会福祉法人 栗林会','介護老人福祉施設','香川県高松市栗林町2丁目10-3','087-000-0037',34.3300,134.0440,'80名'],
+  ['3770190045','グループホーム 仏生山のいえ','有限会社 みどり介護','認知症対応型共同生活介護','香川県高松市仏生山町甲1234','087-000-0045',34.2900,134.0690,'18名'],
+  ['3770190052','居宅介護支援センター 香西','医療法人 香西会','居宅介護支援','香川県高松市香西本町5-3','087-000-0052',34.3530,133.9930,'—'],
+  ['3770190060','小規模多機能 木太のさと','合同会社 さとケア','小規模多機能型居宅介護','香川県高松市木太町2345','087-000-0060',34.3360,134.0760,'29名']
+].map(r => ({ id: r[0], name: r[1], corp: r[2], service: r[3], address: r[4], tel: r[5], lat: r[6], lng: r[7], capacity: r[8], site: '', sample: true }));
+const SAMPLE_START = { type: 'address', label: '高松駅（サンプル出発地）', lat: 34.3503, lng: 134.0467 };
+
+/* ---------------- CSV 解析 ---------------- */
+function decodeBuf(buf) {
+  let text, enc = 'UTF-8';
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { enc = 'Shift_JIS'; text = new TextDecoder('shift_jis').decode(buf); }
+  return { text: text.replace(/^﻿/, ''), enc };
+}
+function parseCSV(text) {
+  const first = text.slice(0, text.indexOf('\n') + 1 || 2000);
+  const delim = (first.split('\t').length > first.split(',').length) ? '\t' : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+const KANA = /カナ|かな|ｶﾅ|フリガナ|ふりがな|kana|furigana/i;
+const COLDEF = {
+  id:      { t: [/^(介護保険)?事業所番号$/, /事業所番号/, /事業所コード/, /事業所ｺｰﾄﾞ/, /jigyosyo/i, /^id$/i], x: /法人|郵便/ },
+  name:    { t: [/^事業所名称?$/, /^事業所の名称$/, /^施設名$/, /事業所名/, /名称/], x: new RegExp('法人|' + KANA.source, 'i') },
+  corp:    { t: [/^法人(の)?名称?$/, /法人.*名/, /運営.*(法人|主体)/, /申請.*者名/, /開設者/], x: new RegExp('番号|コード|' + KANA.source, 'i') },
+  service: { t: [/サービス(の)?種(類|別)/, /サービス名/, /サービス種/, /^種別$/, /種類/], x: /コード|番号/ },
+  address: { t: [/^住所$/, /所在地/, /住所/], x: new RegExp('方書|URL|郵便|' + KANA.source, 'i') },
+  addr2:   { t: [/方書/, /ビル名/], x: KANA },
+  pref:    { t: [/^都道府県名$/], x: null },
+  city:    { t: [/^市区町村名$/], x: null },
+  tel:     { t: [/電話番号/, /^電話$/, /^TEL/i, /電話/], x: /FAX|ＦＡＸ|ファックス|ファクス/i },
+  lat:     { t: [/^緯度$/, /緯度/, /^lat/i], x: null },
+  lng:     { t: [/^経度$/, /経度/, /^(lng|lon)/i], x: null },
+  cap:     { t: [/定員/, /利用者数/], x: null },
+  status:  { t: [/^状態$/, /^指定状況$/], x: null },
+  site:    { t: [/^URL$/i, /ホームページ/, /事業所.*URL/], x: null }
+};
+function mapColumns(headers) {
+  const m = {}; const hs = headers.map(h => String(h).normalize('NFKC').trim());
+  for (const [k, d] of Object.entries(COLDEF)) {
+    m[k] = -1;
+    outer: for (const re of d.t) for (let i = 0; i < hs.length; i++) { if (d.x && d.x.test(hs[i])) continue; if (re.test(hs[i])) { m[k] = i; break outer; } }
+  }
+  return m;
+}
+function normId(s) {
+  const d = String(s ?? '').normalize('NFKC').replace(/[^0-9]/g, '');
+  return d ? d.padStart(10, '0').slice(-10) : '';
+}
+function parseCoord(v, kind) {
+  const n = parseFloat(String(v ?? '').normalize('NFKC').replace(/[^0-9.\-]/g, ''));
+  return Number.isFinite(n) ? n : NaN;
+}
+function csvToFacilities(text, fname, opts = {}) {
+  const rows = parseCSV(text);
+  let hi = -1, cols;
+  for (let i = 0; i < Math.min(rows.length, 6); i++) { const c = mapColumns(rows[i]); if (c.name >= 0 || c.id >= 0) { hi = i; cols = c; break; } }
+  if (hi < 0) throw new Error('ヘッダー行（事業所名／事業所番号）を認識できませんでした');
+  const fallbackSvc = fname.replace(/\.[^.]+$/, '');
+  const get = (r, k) => cols[k] >= 0 ? String(r[cols[k]] ?? '').normalize('NFKC').trim() : '';
+  const list = []; let skipped = 0;
+  for (const r of rows.slice(hi + 1)) {
+    const name = get(r, 'name'), no = normId(get(r, 'id')), status = get(r, 'status');
+    if (!name && !no) { skipped++; continue; }
+    if (opts.skipSuspended && /休止|廃止/.test(status)) { skipped++; continue; }
+    const service = get(r, 'service') || fallbackSvc || '(種別不明)';
+    // 同じ事業所番号でもサービス種別ごとに別レコードとして保持する
+    const id = no ? no + '_' + (hashStr(service) >>> 0).toString(36) : 'N' + (hashStr(name + get(r, 'address')) >>> 0).toString(36);
+    let addr = get(r, 'address'); const pref = get(r, 'pref'), city = get(r, 'city');
+    if (city && !addr.includes(city)) addr = city + addr;
+    if (pref && !addr.startsWith(pref)) addr = pref + addr;
+    addr += get(r, 'addr2');
+    let lat = parseCoord(r[cols.lat]), lng = parseCoord(r[cols.lng]);
+    if (lat > 100 && lng < 60) [lat, lng] = [lng, lat];
+    if (!(lat >= 20 && lat <= 46 && lng >= 122 && lng <= 154)) { lat = NaN; lng = NaN; }
+    list.push({ id, no, name: name || '(名称不明)', corp: get(r, 'corp'), service, status, address: addr, tel: get(r, 'tel'), lat: Number.isFinite(lat) ? lat : null, lng: Number.isFinite(lng) ? lng : null, capacity: get(r, 'cap'), site: get(r, 'site') });
+  }
+  return { list, skipped, cols };
+}
+function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0; return h; }
+function mergeFacilities(list) {
+  const m = new Map(S.facilities.map(f => [f.id, f]));
+  for (const n of list) { const o = m.get(n.id); if (o) { if (!hasCoord(n) && hasCoord(o)) { n.lat = o.lat; n.lng = o.lng; } } m.set(n.id, n); }
+  S.facilities = [...m.values()]; propagateCoords(); rebuildIndex(); saveFac();
+}
+/* 同じ住所の事業所（同一事業所の別サービス等）に座標を共有して、ジオコーディング回数を節約 */
+function propagateCoords() {
+  const byAddr = new Map();
+  for (const f of S.facilities) if (hasCoord(f) && f.address) byAddr.set(norm(f.address), [f.lat, f.lng]);
+  for (const f of S.facilities) if (!hasCoord(f) && f.address) { const c = byAddr.get(norm(f.address)); if (c) { f.lat = c[0]; f.lng = c[1]; } }
+}
+async function importFiles(files) {
+  let added = 0; const msgs = [];
+  for (const file of files) {
+    try {
+      const { text, enc } = decodeBuf(await file.arrayBuffer());
+      const { list, skipped, cols } = csvToFacilities(text, file.name);
+      mergeFacilities(list); added += list.length;
+      msgs.push(`${file.name}: ${list.length}件 (${enc}${cols.lat < 0 ? '・緯度経度列なし' : ''}${skipped ? '・スキップ' + skipped : ''})`);
+    } catch (e) { toast(`${file.name}: ${e.message}`, 'error'); }
+  }
+  if (added) { toast(msgs.join(' / '), 'ok'); afterFacChange(true); }
+}
+
+/* ---------------- 香川県オープンデータ連携 ---------------- */
+const KG = {
+  base: 'https://opendata.pref.kagawa.lg.jp/',
+  q: '介護保険サービス指定事業所一覧',
+  ds: null, sel: new Set(), skip: true, busy: false,
+  // CSV本体はCORS非対応のため、start.bat（server.ps1）の中継 /proxy 経由で取得する
+  proxy: () => location.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname),
+  async get(url, buf) {
+    const rel = !/^https?:/.test(url); // GitHub Pages 版：同じサイト内の data/kagawa/ を読む
+    const u = rel ? url : this.proxy() ? '/proxy?u=' + encodeURIComponent(url) : url;
+    let r; try { r = await fetch(u); } catch (e) { throw new Error(this.proxy() ? '香川県オープンデータに接続できませんでした' : 'CSVを取得できません。start.bat から起動（http://localhost:8000）してください'); }
+    if (!r.ok) throw new Error(`取得に失敗しました（${r.status}）`);
+    return buf ? r.arrayBuffer() : r.json();
+  }
+};
+async function kgLoad() {
+  if (KG.busy) return; KG.busy = true; $('#kgBox').innerHTML = '<div class="status">香川県オープンデータを確認中…</div>';
+  try {
+    if (!KG.proxy()) { // ネット公開版：GitHub Actions が毎月取得したデータを使う
+      let r; try { r = await fetch('data/kagawa/meta.json', { cache: 'no-cache' }); } catch (e) { r = null; }
+      if (!r || !r.ok) throw new Error('データファイルが見つかりません。パソコンでは start.bat から起動してください');
+      const m = await r.json(); KG.ds = { name: m.name, updated: m.updated, page: m.page, checked: m.checkedAt, res: m.res }; KG.sel = new Set(); renderKg(); return;
+    }
+    const j = await KG.get(`${KG.base}api/package_search?q=${encodeURIComponent(KG.q)}&rows=50&start=0`);
+    if (!j.success) throw new Error('検索APIがエラーを返しました');
+    const list = (j.result.results || []).filter(d => d.name.includes(KG.q)).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+    if (!list.length) throw new Error('該当するデータセットが見つかりませんでした');
+    let ds = list[0];
+    if (!ds.resources || !ds.resources.length) { const k = await KG.get(`${KG.base}api/package_show?id=${encodeURIComponent(ds.uuid)}`); ds = k.result; }
+    KG.ds = { name: ds.name, updated: ds.updated, page: ds.url, res: ds.resources.filter(r => /csv/i.test(r.format || r.name)).map(r => ({ name: r.name, svc: r.name.replace(/\.[^.]+$/, '').replace(/^\d+_/, ''), url: r.url })) };
+    KG.sel = new Set(); renderKg();
+  } catch (e) { $('#kgBox').innerHTML = `<div class="status" style="color:var(--danger)">${esc(e.message)}</div>`; }
+  finally { KG.busy = false; }
+}
+function renderKg() {
+  const info = LS.get('kgInfo', null);
+  $('#kgInfo').textContent = info ? `取り込み済み：${info.name}（${info.count}件・${info.at}取得）` : '';
+  const d = KG.ds; if (!d) return;
+  const isNew = info && info.name !== d.name;
+  $('#kgBox').innerHTML = `<div class="status"><b>${esc(d.name)}</b><br>更新日：${esc(String(d.updated).slice(0, 10))}${d.checked ? `（${esc(d.checked)} 自動確認）` : ''}${isNew ? ' <span class="tag warn">新しい版があります</span>' : ''}　<a href="${esc(d.page)}" target="_blank" rel="noopener">配布ページ</a></div>
+    <div class="row"><button class="btn sm" data-act="kgAll">${KG.sel.size === d.res.length ? 'すべて解除' : 'すべて選択'}</button></div>
+    <div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px">${d.res.map((r, i) => `<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" data-act="kgChk" data-i="${i}" style="width:22px;height:22px;accent-color:var(--brand)"${KG.sel.has(i) ? ' checked' : ''}>${esc(r.svc)}</label>`).join('')}</div>
+    <label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-act="kgSkip" style="width:22px;height:22px;accent-color:var(--brand)"${KG.skip ? ' checked' : ''}>休止中の事業所を除く</label>
+    <button class="btn primary block" data-act="kgImport"${KG.sel.size ? '' : ' disabled'}>選択した ${KG.sel.size} 種別を取り込む</button>`;
+}
+async function kgImport() {
+  const d = KG.ds; if (!d || !KG.sel.size || KG.busy) return; KG.busy = true;
+  const btn = $('[data-act=kgImport]'); const all = []; let n = 0, fail = 0;
+  try {
+    for (const i of [...KG.sel].sort((a, b) => a - b)) {
+      const r = d.res[i]; n++; if (btn) { btn.disabled = true; btn.textContent = `取得中… ${n}/${KG.sel.size}（${r.svc}）`; }
+      try { const { text } = decodeBuf(await KG.get(r.url, true)); all.push(...csvToFacilities(text, r.svc, { skipSuspended: KG.skip }).list); }
+      catch (e) { fail++; toast(`${r.svc}: ${e.message}`, 'error'); if (/start\.bat|接続/.test(e.message)) break; }
+    }
+    if (all.length) {
+      mergeFacilities(all);
+      LS.set('kgInfo', { name: d.name, count: all.length, at: new Date().toLocaleDateString('ja-JP') });
+      toast(`香川県オープンデータから ${all.length}件 取り込みました${fail ? `（${fail}種別は失敗）` : ''}`, 'ok');
+      S.svc = ''; afterFacChange(false);
+    }
+  } finally { KG.busy = false; renderKg(); }
+}
+
+/* ---------------- 事業所リスト ---------------- */
+function filtered() {
+  const toks = norm(S.q).split(/\s+/).filter(Boolean);
+  return S.facilities.filter(f => (!S.svc || f.service === S.svc) && toks.every(t => K.get(f.id).includes(t)));
+}
+function renderSvcOptions() {
+  const cnt = new Map(); S.facilities.forEach(f => cnt.set(f.service, (cnt.get(f.service) || 0) + 1));
+  const cur = S.svc;
+  $('#svc').innerHTML = '<option value="">サービス種別：すべて</option>' + [...cnt].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([s, n]) => `<option value="${esc(s)}"${s === cur ? ' selected' : ''}>${esc(s)}（${n}）</option>`).join('');
+  if (cur && !cnt.has(cur)) S.svc = '';
+}
+function renderFacList() {
+  const all = filtered(), shown = all.slice(0, S.shown);
+  const noCoord = S.facilities.filter(f => !hasCoord(f)).length;
+  $('#facStatus').textContent = S.facilities.length ? `読み込み済み ${S.facilities.length}件（座標あり ${S.facilities.length - noCoord}件）` : 'まだデータがありません。CSVを読み込むか、サンプルをロードしてください。';
+  $('#facCount').textContent = S.facilities.length ? `該当 ${all.length}件` : '';
+  $('#btnGeoFill').hidden = !noCoord;
+  $('#facList').innerHTML = shown.map(f => {
+    const inV = S.visit.includes(f.id);
+    return `<li class="fac${f.id === S.selected ? ' sel' : ''}" data-id="${esc(f.id)}">
+      <label class="chk"><input type="checkbox" data-act="chk" aria-label="選択"${S.checked.has(f.id) ? ' checked' : ''}${inV ? ' disabled' : ''}></label>
+      <div class="fac-main" data-act="open"><div class="fac-name">${esc(f.name)}</div>
+        <div class="fac-sub"><span class="tag">${esc(f.service)}</span>${f.sample ? '<span class="tag sample">架空</span>' : ''}${hasCoord(f) ? '' : '<span class="tag warn">座標なし</span>'}</div>
+        <div class="fac-sub">${esc(f.address)}</div></div>
+      <button class="btn sm${inV ? ' on' : ''}" data-act="toggle" style="flex:none;min-width:62px">${inV ? '✓追加済' : '＋追加'}</button></li>`;
+  }).join('');
+  $('#btnMore').hidden = all.length <= S.shown;
+  $('#btnMore').textContent = `さらに表示（残り ${all.length - S.shown}件）`;
+  const n = [...S.checked].filter(id => F.has(id) && !S.visit.includes(id)).length;
+  $('#bulkBar').hidden = !n; $('#btnBulk').textContent = `選択した ${n}件を訪問リストに追加`;
+  $('#cntFac').textContent = S.facilities.length;
+}
+function afterFacChange(fit) {
+  S.checked = new Set([...S.checked].filter(id => F.has(id)));
+  S.visit = S.visit.filter(id => F.has(id)); S.route = null; saveAll();
+  if (S.selected && !F.has(S.selected)) S.selected = null;
+  renderSvcOptions(); renderAll(); renderMap(fit);
+}
+
+/* ---------------- 訪問リスト操作 ---------------- */
+function addVisit(id) {
+  const f = F.get(id); if (!f || S.visit.includes(id)) return;
+  if (S.visit.length >= MAX_STOPS) return toast(`訪問先は最大${MAX_STOPS}件までです`, 'warn');
+  if (!hasCoord(f)) {
+    if (isGM()) { toast('座標を取得中…'); geocode(f.address || f.name).then(g => { f.lat = g.lat; f.lng = g.lng; propagateCoords(); saveFac(); addVisit(id); }).catch(e => toast('座標を取得できません: ' + e.message, 'error')); }
+    else toast('緯度経度が無い事業所は追加できません（APIキー設定後に「座標を補完」）', 'warn');
+    return;
+  }
+  S.visit.push(id); visitChanged();
+}
+function removeVisit(id) { S.visit = S.visit.filter(x => x !== id); visitChanged(); }
+function moveVisit(i, j) { if (i === j || j < 0 || j >= S.visit.length) return; const [x] = S.visit.splice(i, 1); S.visit.splice(j, 0, x); visitChanged(); }
+function visitChanged() { S.route = null; saveAll(); renderAll(); renderMap(false); }
+
+/* ---------------- 出発地 ---------------- */
+function getGPS() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('このブラウザは位置情報に対応していません'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      e => rej(new Error('現在地を取得できませんでした（' + e.message + '）。HTTPS/localhostで開き、位置情報を許可してください')),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  });
+}
+function setStart(st) { S.start = st; S.route = null; saveAll(); renderAll(); renderMap(true); }
+async function useGPS() {
+  toast('現在地を取得中…');
+  try { const p = await getGPS(); setStart({ type: 'gps', label: '現在地', lat: p.lat, lng: p.lng }); toast('現在地を出発地に設定しました', 'ok'); }
+  catch (e) { toast(e.message, 'error'); }
+}
+async function geocode(addr) {
+  if (!isGM()) throw new Error('住所の検索にはAPIキー設定（Geocoding API）が必要です');
+  try {
+    const { Geocoder } = await google.maps.importLibrary('geocoding');
+    const r = await new Geocoder().geocode({ address: addr, region: 'JP' });
+    const x = r.results[0]; return { lat: x.geometry.location.lat(), lng: x.geometry.location.lng(), label: x.formatted_address };
+  } catch (e1) {
+    try {
+      const { Place } = await google.maps.importLibrary('places');
+      const { places } = await Place.searchByText({ textQuery: addr, fields: ['location', 'formattedAddress', 'displayName'], region: 'jp', maxResultCount: 1 });
+      if (places && places[0]) return { lat: places[0].location.lat(), lng: places[0].location.lng(), label: places[0].formattedAddress || places[0].displayName };
+    } catch (e2) { /* fallthrough */ }
+    throw new Error('住所が見つかりませんでした');
+  }
+}
+async function fillCoords(list) {
+  let ok = 0; const target = list.filter(f => !hasCoord(f)).slice(0, 80);
+  for (const f of target) {
+    try { const g = await geocode(f.address || f.name); f.lat = g.lat; f.lng = g.lng; ok++; } catch (e) { if (!isGM()) throw e; }
+    await sleep(120);
+  }
+  if (ok) { propagateCoords(); saveFac(); } return ok;
+}
+
+/* ---------------- ルート計算 ---------------- */
+function decodePoly(str) {
+  let i = 0, lat = 0, lng = 0; const out = [];
+  while (i < str.length) {
+    let b, s = 0, r = 0;
+    do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32);
+    lat += (r & 1) ? ~(r >> 1) : (r >> 1); s = 0; r = 0;
+    do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b >= 32);
+    lng += (r & 1) ? ~(r >> 1) : (r >> 1); out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+async function routesCall(origin, dest, inter, opt) {
+  const ll = p => ({ location: { latLng: { latitude: p.lat, longitude: p.lng } } });
+  const body = { origin: ll(origin), destination: ll(dest), intermediates: inter.map(ll), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', optimizeWaypointOrder: !!(opt && inter.length > 1), languageCode: 'ja-JP', units: 'METRIC' };
+  const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': S.keys[S.activeKey].key, 'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.optimizedIntermediateWaypointIndex,routes.legs.duration,routes.legs.distanceMeters,routes.legs.polyline.encodedPolyline' },
+    body: JSON.stringify(body)
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const m = j.error?.message || res.statusText;
+    throw new Error(`Routes API エラー(${res.status}): ${m}${res.status === 403 ? '（Routes APIの有効化／キーの制限を確認）' : ''}`);
+  }
+  if (!j.routes?.length) throw new Error('ルートが見つかりませんでした（道路で到達できない地点が含まれている可能性）');
+  return j.routes[0];
+}
+async function liveRoute(stops, optimize) {
+  const st = S.start, rt = S.settings.roundTrip, dur = r => r.legs.reduce((a, l) => a + (parseInt(l.duration) || 0), 0);
+  let best;
+  if (rt) {
+    const r = await routesCall(st, st, stops, optimize);
+    const idx = r.optimizedIntermediateWaypointIndex || stops.map((_, i) => i);
+    best = { order: idx.map(i => stops[i]), r };
+  } else if (stops.length === 1) {
+    best = { order: [stops[0]], r: await routesCall(st, stops[0], [], false) };
+  } else if (!optimize) {
+    best = { order: stops.slice(), r: await routesCall(st, stops[stops.length - 1], stops.slice(0, -1), false) };
+  } else {
+    // 片道：終点候補（出発地から遠い順に最大3つ）をそれぞれ終点として最適化し、最短を採用
+    const cands = [...stops].sort((a, b) => hav(st, b) - hav(st, a)).slice(0, 3);
+    const rs = await Promise.all(cands.map(async d => {
+      const inter = stops.filter(s => s !== d); const r = await routesCall(st, d, inter, true);
+      const idx = r.optimizedIntermediateWaypointIndex || inter.map((_, i) => i);
+      return { order: [...idx.map(i => inter[i]), d], r };
+    }));
+    best = rs.reduce((a, b) => dur(a.r) <= dur(b.r) ? a : b);
+  }
+  const legs = best.r.legs.map(l => ({ dur: parseInt(l.duration) || 0, dist: l.distanceMeters || 0, path: l.polyline ? decodePoly(l.polyline.encodedPolyline) : [] }));
+  return { order: best.order.map(f => f.id), legs, optimized: optimize, live: true };
+}
+function previewRoute(stops, optimize) {
+  const st = S.start, rt = S.settings.roundTrip, n = stops.length, SPD = 30 / 3.6, DET = 1.3;
+  const d0 = stops.map(s => hav(st, s) * DET), D = stops.map(a => stops.map(b => hav(a, b) * DET));
+  let order = stops.map((_, i) => i);
+  if (optimize && n > 1) {
+    if (n <= 12) { // Held-Karp 厳密解
+      const N = 1 << n, dp = new Float64Array(N * n).fill(Infinity), par = new Int8Array(N * n).fill(-1);
+      for (let j = 0; j < n; j++) dp[(1 << j) * n + j] = d0[j];
+      for (let m = 1; m < N; m++) for (let j = 0; j < n; j++) {
+        const v = dp[m * n + j]; if (!isFinite(v)) continue;
+        for (let k = 0; k < n; k++) { if (m & (1 << k)) continue; const nm = m | (1 << k), c = v + D[j][k]; if (c < dp[nm * n + k]) { dp[nm * n + k] = c; par[nm * n + k] = j; } }
+      }
+      let bj = 0, bc = Infinity; const full = N - 1;
+      for (let j = 0; j < n; j++) { const c = dp[full * n + j] + (rt ? d0[j] : 0); if (c < bc) { bc = c; bj = j; } }
+      order = []; let m = full, j = bj; while (j >= 0) { order.push(j); const p = par[m * n + j]; m ^= (1 << j); j = p; } order.reverse();
+    } else { // 最近傍法
+      const left = new Set(order); order = []; let cur = null;
+      while (left.size) { let b = -1, bd = Infinity; for (const k of left) { const d = cur == null ? d0[k] : D[cur][k]; if (d < bd) { bd = d; b = k; } } order.push(b); left.delete(b); cur = b; }
+    }
+  }
+  const seq = order.map(i => stops[i]), pts = [st, ...seq]; if (rt) pts.push(st);
+  const legs = []; for (let i = 0; i < pts.length - 1; i++) { const dist = hav(pts[i], pts[i + 1]) * DET; legs.push({ dur: dist / SPD, dist, path: [[pts[i].lat, pts[i].lng], [pts[i + 1].lat, pts[i + 1].lng]] }); }
+  return { order: seq.map(f => f.id), legs, optimized: optimize, live: false };
+}
+async function calcRoute(optimize) {
+  if (S.busy) return;
+  if (!S.start) { setTab('route'); return toast('先に出発地を設定してください', 'warn'); }
+  if (!S.visit.length) return toast('訪問先を1件以上追加してください', 'warn');
+  S.busy = true; $$('#btnOpt,#btnKeep').forEach(b => b.disabled = true); toast('ルートを計算中…');
+  try {
+    let stops = S.visit.map(id => F.get(id));
+    if (stops.some(f => !hasCoord(f))) { if (isGM()) await fillCoords(stops); stops = stops.filter(hasCoord); if (stops.length !== S.visit.length) throw new Error('座標を取得できない事業所があります'); }
+    const r = isGM() && isLive() ? await liveRoute(stops, optimize) : previewRoute(stops, optimize);
+    r.dur = r.legs.reduce((a, l) => a + l.dur, 0); r.dist = r.legs.reduce((a, l) => a + l.dist, 0);
+    S.route = r; S.visit = r.order; saveAll();
+    renderAll(); renderMap(true);
+    toast(r.live ? `計算完了：合計 ${fmtMin(r.dur)} / ${fmtKm(r.dist)}` : `プレビュー概算：合計 ${fmtMin(r.dur)} / ${fmtKm(r.dist)}`, 'ok');
+    if (isMobile()) setSnap('mid');
+  } catch (e) { toast(e.message, 'error'); }
+  finally { S.busy = false; $$('#btnOpt,#btnKeep').forEach(b => b.disabled = false); }
+}
+
+/* ---------------- ナビ連携・共有 ---------------- */
+function navLinks() {
+  const stops = S.visit.map(id => F.get(id)).filter(hasCoord);
+  if (!S.start || !stops.length) return [];
+  const st = S.start, rt = S.settings.roundTrip, P = p => `${p.lat},${p.lng}`;
+  const dest = rt ? st : stops[stops.length - 1], mids = rt ? stops : stops.slice(0, -1);
+  const mk = (o, d, w, first) => {
+    let u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate';
+    if (!(first && st.type === 'gps')) u += '&origin=' + encodeURIComponent(P(o));
+    u += '&destination=' + encodeURIComponent(P(d));
+    if (w.length) u += '&waypoints=' + w.map(p => encodeURIComponent(P(p))).join('%7C');
+    return u;
+  };
+  const links = []; let origin = st, rest = mids.slice(), first = true;
+  while (rest.length > 9) { const d = rest[9]; links.push(mk(origin, d, rest.slice(0, 9), first)); first = false; origin = d; rest = rest.slice(10); }
+  links.push(mk(origin, dest, rest, first));
+  return links;
+}
+function timeline() {
+  if (!S.route) return null;
+  let t = toMin(S.settings.startTime); const dw = Number(S.settings.dwell) || 0, res = [];
+  S.route.order.forEach((id, i) => { const leg = S.route.legs[i]; t += leg.dur / 60; const arr = t; t += dw; res.push({ arr, dep: t, leg }); });
+  const back = S.settings.roundTrip && S.route.legs[S.route.order.length] ? { leg: S.route.legs[S.route.order.length], arr: t + S.route.legs[S.route.order.length].dur / 60 } : null;
+  return { stops: res, back, end: back ? back.arr : t - dw };
+}
+function shareText() {
+  const tl = timeline(), L = [`【訪問ルート】${new Date().toLocaleDateString('ja-JP')}`];
+  L.push(`出発: ${S.start ? S.start.label : '未設定'}（${S.settings.startTime}）／${S.settings.roundTrip ? '周回' : '片道'}`);
+  S.visit.forEach((id, i) => { const f = F.get(id); if (!f) return; L.push(`${i + 1}. ${tl ? hhmm(tl.stops[i].arr) + ' ' : ''}${f.name}（${f.service}）\n   ${f.address} ${f.tel || ''}`); });
+  if (S.route) L.push(`合計 移動${fmtMin(S.route.dur)} / ${fmtKm(S.route.dist)}`);
+  const nl = navLinks(); if (nl.length) L.push('Googleマップ: ' + nl.join('\n'));
+  return L.join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok; }
+}
+
+/* ---------------- 描画：パネル ---------------- */
+function setTab(t) {
+  S.tab = t;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tabpane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + t));
+  $('#panelBody').scrollTop = 0;
+}
+function renderStart() {
+  const m = S.settings.startMode;
+  $$('#startSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  $('#startGps').hidden = m !== 'gps'; $('#startAddr').hidden = m !== 'addr';
+  $$('#rtSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === S.settings.roundTrip));
+  const el = $('#startInfo');
+  if (S.start) { el.className = 'start-info'; el.textContent = `✔ ${S.start.label}（${S.start.lat.toFixed(5)}, ${S.start.lng.toFixed(5)}）`; }
+  else { el.className = 'start-info none'; el.textContent = '出発地が未設定です'; }
+}
+function renderVisit() {
+  const tl = timeline(), n = S.visit.length, rt = S.settings.roundTrip;
+  $('#visitCnt').textContent = `${n} / ${MAX_STOPS}`; $('#cntVisit').textContent = n;
+  let html = '';
+  if (S.start) html += `<li class="endrow">🟢 出発：${esc(S.start.label)}（${esc(S.settings.startTime)}発）</li>`;
+  html += S.visit.map((id, i) => {
+    const f = F.get(id); if (!f) return '';
+    const t = tl && tl.stops[i];
+    return `<li class="visit${id === S.selected ? ' sel' : ''}" data-id="${esc(id)}">
+      <div class="drag" data-drag title="ドラッグで並べ替え">☰</div><div class="num">${i + 1}</div>
+      <div class="info" data-act="open"><div class="fac-name">${esc(f.name)}</div>
+        <div class="fac-sub">${esc(f.service)}</div>
+        ${t ? `<div class="leg">🕘 ${hhmm(t.arr)}着 ／ 前から ${fmtKm(t.leg.dist)}・${fmtMin(t.leg.dur)}</div>` : ''}</div>
+      <div class="ctl"><button class="ibtn" data-act="up" aria-label="上へ"${i === 0 ? ' disabled' : ''}>↑</button><button class="ibtn" data-act="down" aria-label="下へ"${i === n - 1 ? ' disabled' : ''}>↓</button><button class="ibtn" data-act="del" aria-label="削除" style="color:var(--danger)">✕</button></div></li>`;
+  }).join('');
+  if (!n) html += '<li class="empty">「① 事業所」タブで ＋追加 を押すか、地図のピンから追加してください</li>';
+  if (tl && S.start) html += `<li class="endrow">${rt ? '🔁 出発地へ戻る：' + hhmm(tl.back.arr) + '着（' + fmtKm(tl.back.leg.dist) + '・' + fmtMin(tl.back.leg.dur) + '）' : '🏁 最終訪問地で終了'}</li>`;
+  $('#visitList').innerHTML = html;
+  const sm = $('#summary');
+  if (S.route && tl) {
+    const dw = (Number(S.settings.dwell) || 0) * n;
+    sm.innerHTML = `<div class="summary">${S.route.live ? '' : '<div class="tag warn">プレビュー概算（直線×1.3・時速30km）</div><br>'}合計移動 <b>${fmtMin(S.route.dur)}</b> ／ <b>${fmtKm(S.route.dist)}</b><br><span class="status">滞在 ${dw}分 を含む終了予定 ${hhmm(tl.end)}（${S.route.optimized ? '最短順に並べ替え済み' : '指定順で計算'}）</span></div>`;
+  } else sm.innerHTML = '';
+  const links = navLinks();
+  $('#navBox').innerHTML = links.map((u, i) => `<a class="btn accent block" target="_blank" rel="noopener" href="${esc(u)}" style="min-height:52px">📱 Googleマップアプリでナビ開始${links.length > 1 ? `（${i + 1}/${links.length}）` : ''}</a>`).join('') + (links.length > 1 ? '<div class="note">Googleマップの経由地上限（9地点）のため分割しています。1つ目が終わったら2つ目を開いてください。</div>' : '');
+}
+function kaigoUrl(f) { const p = prefOf(numOf(f)); return p ? `${KAIGO_BASE}${String(p).padStart(2, '0')}/` : KAIGO_BASE; }
+function renderDetail() {
+  const f = F.get(S.selected), box = $('#detailBox');
+  if (!f) { box.innerHTML = '<div class="empty">地図のピン、または事業所リストをタップすると<br>ここに詳細が表示されます</div>'; return; }
+  const inV = S.visit.includes(f.id), p = prefOf(numOf(f));
+  box.innerHTML = `<div class="card"><h3 style="font-size:17px;color:var(--text)">${esc(f.name)}</h3>
+    <div style="margin:6px 0"><span class="tag">${esc(f.service)}</span>${f.sample ? '<span class="tag sample">架空データ</span>' : ''}</div>
+    <dl class="kv">
+      <dt>事業所番号</dt><dd><b>${esc(numOf(f))}</b></dd>${f.status ? `<dt>状態</dt><dd>${esc(f.status)}</dd>` : ''}
+      <dt>法人名</dt><dd>${esc(f.corp) || '—'}</dd>
+      <dt>サービス種別</dt><dd>${esc(f.service)}</dd>
+      <dt>住所</dt><dd>${esc(f.address) || '—'}</dd>
+      <dt>電話番号</dt><dd>${f.tel ? `<a href="tel:${esc(f.tel.replace(/[^0-9+]/g, ''))}">${esc(f.tel)}</a>` : '—'}</dd>
+      <dt>定員</dt><dd>${esc(f.capacity) || '—'}</dd>
+      <dt>緯度・経度</dt><dd>${hasCoord(f) ? f.lat.toFixed(5) + ', ' + f.lng.toFixed(5) : '未取得'}</dd>
+      ${f.site ? `<dt>事業所HP</dt><dd><a href="${esc(f.site)}" target="_blank" rel="noopener noreferrer">${esc(f.site)}</a></dd>` : ''}
+    </dl>
+    <div class="stack" data-id="${esc(f.id)}">
+      <button class="btn ${inV ? '' : 'primary'} block" data-act="toggle">${inV ? '✓ 訪問リストから外す' : '＋ 訪問リストに追加'}</button>
+      <a class="btn accent block" data-act="kk" target="_blank" rel="noopener" href="${esc(kaigoUrl(f))}">🏛 介護サービス情報公表システムで見る${p ? '（' + PREF[p] + '）' : ''}</a>
+      <div class="note">別タブで厚労省の公式システムが開きます。事業所番号 <b>${esc(numOf(f))}</b> は自動コピーされるので、「事業所番号から探す」欄に貼り付けて検索してください。</div>
+      <div class="row wrap" style="margin:0"><button class="btn" data-act="copyId">番号をコピー</button><button class="btn" data-act="setStartFac">出発地にする</button></div>
+      ${hasCoord(f) ? `<a class="btn block" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}">🗺 Googleマップで開く</a>` : ''}
+    </div></div>`;
+}
+function renderSuggest() {
+  const q = norm($('#startQ').value.trim()); const box = $('#startSuggest');
+  if (!q) { box.innerHTML = ''; return; }
+  const toks = q.split(/\s+/);
+  box.innerHTML = S.facilities.filter(f => hasCoord(f) && toks.every(t => K.get(f.id).includes(t))).slice(0, 5).map(f => `<button class="btn" data-act="pickStart" data-id="${esc(f.id)}">🏢 ${esc(f.name)}<br><small style="font-weight:400;color:var(--muted)">${esc(f.address)}</small></button>`).join('');
+}
+function renderPrint() {
+  const tl = timeline(), rt = S.settings.roundTrip;
+  const rows = S.visit.map((id, i) => { const f = F.get(id); if (!f) return ''; const t = tl && tl.stops[i];
+    return `<tr><td class="c">${i + 1}</td><td class="c">${t ? hhmm(t.arr) : ''}</td><td><b>${esc(f.name)}</b><br><small>${esc(numOf(f))}</small></td><td>${esc(f.service)}</td><td>${esc(f.address)}</td><td>${esc(f.tel)}</td><td class="c">${t ? fmtKm(t.leg.dist) + '<br>' + fmtMin(t.leg.dur) : ''}</td></tr>`; }).join('');
+  $('#printSheet').innerHTML = `<h1>訪問ルート一覧表</h1>
+    <div class="pmeta"><span>作成日：${new Date().toLocaleDateString('ja-JP')}</span><span>出発地：${esc(S.start ? S.start.label : '未設定')}（${esc(S.settings.startTime)}発）</span><span>形式：${rt ? '周回（出発地に戻る）' : '片道'}</span><span>滞在：${Number(S.settings.dwell) || 0}分/件</span></div>
+    <table><thead><tr><th>順</th><th>到着</th><th>事業所名 / 番号</th><th>種別</th><th>住所</th><th>電話</th><th>前から</th></tr></thead><tbody>${rows}
+    ${tl && rt ? `<tr><td class="c">帰</td><td class="c">${hhmm(tl.back.arr)}</td><td colspan="5">出発地へ戻る（${fmtKm(tl.back.leg.dist)}・${fmtMin(tl.back.leg.dur)}）</td></tr>` : ''}</tbody></table>
+    <div class="ptotal">${S.route ? `合計移動時間：<b>${fmtMin(S.route.dur)}</b>　合計距離：<b>${fmtKm(S.route.dist)}</b>　終了予定：<b>${hhmm(tl.end)}</b>${S.route.live ? '' : '　（プレビュー概算値）'}` : 'ルート未計算（順序のみ表示）'}</div>`;
+}
+function renderMode() {
+  const live = isGM() && isLive();
+  const b = $('#modeBadge'); b.textContent = live ? 'Google連携' : 'プレビュー'; b.className = 'badge' + (live ? ' live' : '');
+  $('#mapNotice').textContent = live ? '' : (S.gmFailed ? '⚠ Googleマップに接続できずプレビュー表示中' : 'プレビューモード：簡易地図・概算ルート（APIキー未設定）');
+  $('#zIn').hidden = $('#zOut').hidden = live;
+}
+function renderAll() { renderFacList(); renderStart(); renderVisit(); renderDetail(); renderPrint(); renderMode(); }
+
+/* ---------------- 地図アダプタ ---------------- */
+function mapModel() {
+  const inV = new Set(S.visit), cands = [];
+  for (const f of filtered()) { if (!hasCoord(f) || inV.has(f.id)) continue; cands.push(f); if (cands.length >= 300) break; }
+  const sel = F.get(S.selected); if (sel && hasCoord(sel) && !inV.has(sel.id) && !cands.includes(sel)) cands.push(sel);
+  return { start: S.start, cands, stops: S.visit.map(id => F.get(id)).filter(hasCoord), selected: S.selected, legs: S.route ? S.route.legs : null };
+}
+function getPad() {
+  if (isPrinting()) return { top: 24, bottom: 24, left: 24, right: 24 };
+  if (isMobile()) return { top: 70, bottom: (parseInt($('#panel').style.height) || 300) + 20, left: 30, right: 30 };
+  return { top: 50, bottom: 50, left: 50, right: 70 };
+}
+function renderMap(fit) { if (MAP) MAP.render(mapModel(), fit); }
+function pickFacility(id) { selectFacility(id, true); }
+function selectFacility(id, openTab) {
+  S.selected = id; renderFacList(); renderVisit(); renderDetail(); renderMap(false);
+  const f = F.get(id); if (f && hasCoord(f) && MAP) MAP.panTo(f);
+  if (openTab) { setTab('detail'); if (isMobile() && S.snap === 'min') setSnap('mid'); }
+}
+const mkEl = (cls, txt) => { const d = document.createElement('div'); d.className = cls; if (txt != null) d.textContent = txt; return d; };
+const LEG_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#0891b2', '#16a34a'];
+
+/* ---- Google Maps ---- */
+const GMap = {
+  map: null, mk: [], ln: [],
+  async init(el) {
+    const { Map } = await google.maps.importLibrary('maps');
+    const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+    this.AM = AdvancedMarkerElement;
+    this.map = new Map(el, { center: { lat: 34.3428, lng: 134.0466 }, zoom: 12, mapId: 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: !isMobile(), gestureHandling: 'greedy', clickableIcons: false });
+  },
+  render(m, fit) {
+    this.mk.forEach(x => x.map = null); this.mk = []; this.ln.forEach(x => x.setMap(null)); this.ln = [];
+    const add = (p, el, title, z, fn) => { const k = new this.AM({ map: this.map, position: { lat: p.lat, lng: p.lng }, content: el, title, zIndex: z }); if (fn) k.addListener('click', fn); this.mk.push(k); };
+    m.cands.forEach(f => { const e = mkEl('pin-dot' + (f.id === m.selected ? ' sel' : '')); e.appendChild(document.createElement('i')); add(f, e, f.name, f.id === m.selected ? 50 : 1, () => pickFacility(f.id)); });
+    m.stops.forEach((f, i) => add(f, mkEl('pin-num' + (f.id === m.selected ? ' sel' : ''), String(i + 1)), `${i + 1}. ${f.name}`, 100 + i, () => pickFacility(f.id)));
+    if (m.start) add(m.start, mkEl('pin-start', '出発'), m.start.label, 200);
+    if (m.legs) m.legs.forEach((l, i) => {
+      if (!l.path.length) return; const path = l.path.map(([a, b]) => ({ lat: a, lng: b }));
+      this.ln.push(new google.maps.Polyline({ map: this.map, path, strokeColor: '#fff', strokeOpacity: 1, strokeWeight: 9, zIndex: 1 }));
+      this.ln.push(new google.maps.Polyline({ map: this.map, path, strokeColor: LEG_COLORS[i % LEG_COLORS.length], strokeOpacity: .95, strokeWeight: 5, zIndex: 2 }));
+    });
+    if (fit) this.fit(m);
+  },
+  fit(m) {
+    const pts = []; if (m.start) pts.push(m.start); (m.stops.length ? m.stops : m.cands).forEach(p => pts.push(p));
+    if (m.legs) m.legs.forEach(l => l.path.forEach(([a, b]) => pts.push({ lat: a, lng: b })));
+    if (!pts.length) return;
+    if (pts.length === 1) { this.map.setCenter(pts[0]); this.map.setZoom(15); return; }
+    const b = new google.maps.LatLngBounds(); pts.forEach(p => b.extend({ lat: p.lat, lng: p.lng })); this.map.fitBounds(b, getPad());
+  },
+  panTo(p) { this.map.panTo({ lat: p.lat, lng: p.lng }); },
+  resize() { if (this.map) google.maps.event.trigger(this.map, 'resize'); },
+  zoom() {}
+};
+
+/* ---- プレビュー用 簡易SVG地図 ---- */
+const PMap = {
+  el: null, c: { x: 134 * 0.826, y: -34.34 }, s: 5000, off: { x: 0, y: 0 }, m: null, raf: 0, COS: Math.cos(34.3 * Math.PI / 180),
+  init(el) {
+    this.el = el; el.innerHTML = '<svg id="pvSvg" xmlns="http://www.w3.org/2000/svg"></svg>'; this.svg = $('#pvSvg', el);
+    const ps = new Map(); let moved = 0, last = 0;
+    el.addEventListener('pointerdown', e => { ps.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; last = 0; });
+    window.addEventListener('pointermove', e => {
+      if (!ps.has(e.pointerId)) return; const o = ps.get(e.pointerId), n = [e.clientX, e.clientY]; ps.set(e.pointerId, n);
+      if (ps.size === 1) { moved += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]); this.c.x -= (n[0] - o[0]) / this.s; this.c.y -= (n[1] - o[1]) / this.s; this.sched(); }
+      else if (ps.size === 2) { const [a, b] = [...ps.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = el.getBoundingClientRect(); if (last) this.zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / last); last = d; moved += 10; }
+    });
+    const up = e => { ps.delete(e.pointerId); if (ps.size < 2) last = 0; };
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    el.addEventListener('click', e => { if (moved > 6) return; const g = e.target.closest('[data-id]'); if (g) pickFacility(g.dataset.id); });
+    el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(); this.zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+    new ResizeObserver(() => this.sched()).observe(el);
+  },
+  sched() { cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.draw()); },
+  X(lat, lng, W, H) { return [(lng * this.COS - this.c.x) * this.s + W / 2 + this.off.x, (-lat - this.c.y) * this.s + H / 2 + this.off.y]; },
+  zoomAt(px, py, k) {
+    const W = this.el.clientWidth, H = this.el.clientHeight, wx = this.c.x + (px - W / 2 - this.off.x) / this.s, wy = this.c.y + (py - H / 2 - this.off.y) / this.s;
+    this.s = clamp(this.s * k, 300, 3e6); this.c.x = wx - (px - W / 2 - this.off.x) / this.s; this.c.y = wy - (py - H / 2 - this.off.y) / this.s; this.sched();
+  },
+  zoom(k) { this.zoomAt(this.el.clientWidth / 2 + this.off.x, this.el.clientHeight / 2 + this.off.y, k); },
+  render(m, fit) { this.m = m; if (fit) this.fit(m); else this.draw(); },
+  fit(m) {
+    const W = this.el.clientWidth || 800, H = this.el.clientHeight || 600, p = getPad();
+    const pts = []; if (m.start) pts.push(m.start); (m.stops.length ? m.stops : m.cands).forEach(q => pts.push(q));
+    if (m.legs) m.legs.forEach(l => l.path.forEach(([a, b]) => pts.push({ lat: a, lng: b })));
+    this.off = { x: (p.left - p.right) / 2, y: (p.top - p.bottom) / 2 };
+    if (!pts.length) { this.c = { x: 134.0466 * this.COS, y: -34.3428 }; this.s = 8000; return this.draw(); }
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    pts.forEach(q => { const x = q.lng * this.COS, y = -q.lat; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    this.c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    const dx = Math.max(x1 - x0, 1e-4), dy = Math.max(y1 - y0, 1e-4);
+    this.s = pts.length === 1 ? 60000 : clamp(Math.min((W - p.left - p.right) / dx, (H - p.top - p.bottom) / dy), 300, 3e6);
+    this.draw();
+  },
+  panTo(f) { const W = this.el.clientWidth, H = this.el.clientHeight; const [sx, sy] = this.X(f.lat, f.lng, W, H); if (sx < 40 || sy < 90 || sx > W - 40 || sy > H - 40 - (isMobile() ? (parseInt($('#panel').style.height) || 0) : 0)) { this.c = { x: f.lng * this.COS, y: -f.lat }; this.draw(); } },
+  resize() { this.sched(); },
+  draw() {
+    if (!this.el) return; const W = this.el.clientWidth, H = this.el.clientHeight, m = this.m || { cands: [], stops: [], legs: null, start: null };
+    this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let o = `<rect width="${W}" height="${H}" fill="#eaf1ee"/>`;
+    const step = [.0005, .001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5].find(v => v * this.s >= 90) || 5;
+    const lng0 = Math.floor((this.c.x - (W / 2 + this.off.x) / this.s) / this.COS / step) * step, lng1 = (this.c.x + (W / 2 - this.off.x) / this.s) / this.COS;
+    for (let g = lng0; g <= lng1 + step; g += step) { const x = this.X(0, g, W, H)[0]; o += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#d3e0da" stroke-width="1"/>`; }
+    const lat1 = -(this.c.y - (H / 2 + this.off.y) / this.s), lat0 = -(this.c.y + (H / 2 - this.off.y) / this.s);
+    for (let g = Math.floor(lat0 / step) * step; g <= lat1 + step; g += step) { const y = this.X(g, 0, W, H)[1]; o += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#d3e0da" stroke-width="1"/>`; }
+    const km = 100 / this.s * 111.32; o += `<text x="12" y="${H - 12 - (isMobile() && !isPrinting() ? 0 : 0)}" font-size="11" fill="#475569">グリッド≒${(step * 111.32).toFixed(step * 111.32 < 1 ? 2 : 0)}km　（100px≒${km.toFixed(1)}km）</text>`;
+    const P = (a, b) => this.X(a, b, W, H).map(v => v.toFixed(1)).join(',');
+    if (m.legs) m.legs.forEach((l, i) => { const pts = l.path.map(([a, b]) => P(a, b)).join(' '); o += `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${LEG_COLORS[i % LEG_COLORS.length]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    const lab = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a" stroke="#fff" stroke-width="3.5" paint-order="stroke">${esc(t)}</text>`;
+    m.cands.forEach(f => { const [x, y] = this.X(f.lat, f.lng, W, H); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) return; const sel = f.id === m.selected;
+      o += `<g data-id="${esc(f.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel ? 11 : 8}" fill="${sel ? '#f59e0b' : '#64748b'}" stroke="#fff" stroke-width="2.5"/>${sel || m.cands.length <= 12 ? lab(x, y - 15, f.name) : ''}</g>`; });
+    m.stops.forEach((f, i) => { const [x, y] = this.X(f.lat, f.lng, W, H), sel = f.id === m.selected;
+      o += `<g data-id="${esc(f.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="16" fill="${sel ? '#f59e0b' : '#0f766e'}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${i + 1}</text>${lab(x, y - 22, f.name)}</g>`; });
+    if (m.start) { const [x, y] = this.X(m.start.lat, m.start.lng, W, H); o += `<g><rect x="${x - 18}" y="${y - 12}" width="36" height="24" rx="7" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">出発</text></g>`; }
+    this.svg.innerHTML = o;
+  }
+};
+
+/* ---------------- Google Maps JS 読み込み ---------------- */
+function loadGoogle(key) {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.maps) return resolve();
+    window.__gmInit = () => resolve();
+    window.gm_authFailure = () => { S.gmFailed = true; toast('Googleマップの認証に失敗しました。APIキー／HTTPリファラー制限／API有効化を確認してください', 'error'); renderMode(); };
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&language=ja&region=JP&callback=__gmInit`;
+    s.async = true; s.onerror = () => reject(new Error('Google Maps の読み込みに失敗しました（ネットワーク／キー）'));
+    document.head.appendChild(s); setTimeout(() => reject(new Error('Google Maps の読み込みがタイムアウトしました')), 15000);
+  });
+}
+
+/* ---------------- ボトムシート（スマホ） ---------------- */
+const SNAP = { min: () => 84, mid: () => Math.round(innerHeight * .46), full: () => innerHeight - 58 };
+function setSnap(n) {
+  S.snap = n; const p = $('#panel');
+  if (!isMobile()) { p.style.height = ''; return; }
+  p.style.height = SNAP[n]() + 'px'; p.dataset.snap = n;
+  setTimeout(() => { if (MAP && isGM()) MAP.resize(); }, 300);
+}
+function initSheet() {
+  const handle = $('#sheetHandle'), panel = $('#panel'); let d = null;
+  handle.addEventListener('pointerdown', e => { d = { y: e.clientY, h: panel.offsetHeight, moved: 0 }; panel.style.transition = 'none'; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointermove', e => { if (!d) return; const dy = d.y - e.clientY; d.moved = Math.max(d.moved, Math.abs(dy)); panel.style.height = clamp(d.h + dy, SNAP.min(), SNAP.full()) + 'px'; });
+  const end = e => {
+    if (!d) return; panel.style.transition = ''; const dy = d.y - e.clientY, order = ['min', 'mid', 'full'];
+    if (d.moved < 6) setSnap(S.snap === 'min' ? 'mid' : S.snap === 'mid' ? 'full' : 'mid');
+    else { const h = panel.offsetHeight; let best = 'mid', bd = 1e9; order.forEach(k => { const v = Math.abs(SNAP[k]() - (h + dy * 0.3)); if (v < bd) { bd = v; best = k; } }); setSnap(best); }
+    d = null;
+  };
+  handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+  addEventListener('resize', () => { setSnap(S.snap); if (MAP) MAP.resize(); });
+}
+
+/* ---------------- ドラッグ＆ドロップ並べ替え ---------------- */
+function initDragSort() {
+  const list = $('#visitList'); let g = null;
+  list.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-drag]'); if (!h) return; e.preventDefault();
+    const li = h.closest('li.visit'), items = $$('li.visit', list), idx = items.indexOf(li);
+    g = { li, items, idx, to: idx, y: e.clientY, rects: items.map(x => x.getBoundingClientRect()), h: h, id: e.pointerId };
+    items.forEach(x => { if (x !== li) x.classList.add('shift'); }); li.classList.add('dragging'); h.setPointerCapture(e.pointerId);
+  });
+  list.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return; const dy = e.clientY - g.y, r = g.rects[g.idx], c = r.top + r.height / 2 + dy;
+    g.li.style.transform = `translateY(${dy}px)`;
+    let to = g.idx; g.rects.forEach((q, i) => { const mid = q.top + q.height / 2; if (i < g.idx && c < mid) to = Math.min(to, i); if (i > g.idx && c > mid) to = Math.max(to, i); });
+    g.to = to; const sh = r.height + 8;
+    g.items.forEach((x, i) => { if (x === g.li) return; let t = 0; if (g.idx < to && i > g.idx && i <= to) t = -sh; if (g.idx > to && i >= to && i < g.idx) t = sh; x.style.transform = t ? `translateY(${t}px)` : ''; });
+  });
+  const end = e => { if (!g || e.pointerId !== g.id) return; const { idx, to } = g; g = null; if (to !== idx) moveVisit(idx, to); else renderVisit(); };
+  list.addEventListener('pointerup', end); list.addEventListener('pointercancel', end);
+}
+
+/* ---------------- APIキー ダイアログ ---------------- */
+function renderKeys() {
+  const L = $('#keyList');
+  L.innerHTML = S.keys.length ? S.keys.map((k, i) => `<div class="keyitem"><label><input type="radio" name="ak" value="${i}"${i === S.activeKey && !S.preview ? ' checked' : ''} data-act="keyUse"><span><b>${esc(k.name || 'キー' + (i + 1))}</b><br><small>${esc(k.key.slice(0, 6))}…${esc(k.key.slice(-4))}</small></span></label><button class="ibtn" data-act="keyDel" data-i="${i}" aria-label="削除" style="color:var(--danger)">🗑</button></div>`).join('') : '<div class="note">保存済みのキーはありません</div>';
+}
+function openKeyDlg() { renderKeys(); $('#keyName').value = ''; $('#keyVal').value = ''; $('#keyDlg').showModal(); }
+
+/* ---------------- 印刷 ---------------- */
+async function doPrint() {
+  if (!S.visit.length) return toast('訪問リストが空です', 'warn');
+  renderPrint(); document.body.classList.add('printing');
+  if (MAP) { MAP.resize(); await sleep(150); renderMap(true); }
+  await sleep(isGM() ? 1200 : 400); window.print();
+}
+function buildPrintCss() {
+  const rules = P => `
+${P} #panel,${P} .map-tools,${P} #toast,${P} #mapNotice,${P} #topbar{display:none!important}
+${P} #app{display:block!important;height:auto!important;overflow:visible!important}
+${P} #printSheet{display:block!important;font-size:9pt;color:#000}
+${P} #printSheet h1{font-size:15pt;margin:0 0 3mm;border-bottom:2px solid #000;padding-bottom:1mm}
+${P} #printSheet .pmeta{display:flex;flex-wrap:wrap;gap:2mm 6mm;font-size:9pt;margin-bottom:3mm}
+${P} #printSheet table{width:100%;border-collapse:collapse;font-size:8.5pt}
+${P} #printSheet th,${P} #printSheet td{border:1px solid #444;padding:1mm 1.5mm;vertical-align:top;line-height:1.3}
+${P} #printSheet th{background:#e5e7eb}
+${P} #printSheet td.c{text-align:center;white-space:nowrap}
+${P} #printSheet small{font-size:7pt;color:#333}
+${P} #printSheet .ptotal{margin:2.5mm 0;font-size:10pt;border:1px solid #000;padding:1.5mm 2.5mm}
+${P} #mapWrap{position:relative!important;inset:auto!important;width:100%!important;height:100mm!important;border:1px solid #000;margin-top:2mm;overflow:hidden;break-inside:avoid}
+${P} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
+  $('#printCss').textContent = `@page{size:A4 portrait;margin:10mm}
+@media print{${rules('html')} html,body{height:auto!important;background:#fff!important}}
+${rules('body.printing')}
+body.printing{width:190mm;margin:0 auto!important;background:#fff;height:auto}`;
+}
+
+/* ---------------- アクション ---------------- */
+const ACT = {
+  kgLoad() { return kgLoad(); },
+  kgImport() { return kgImport(); },
+  kgChk(t) { const i = Number(t.dataset.i); t.checked ? KG.sel.add(i) : KG.sel.delete(i); renderKg(); },
+  kgAll() { if (!KG.ds) return; KG.sel = KG.sel.size === KG.ds.res.length ? new Set() : new Set(KG.ds.res.map((_, i) => i)); renderKg(); },
+  kgSkip(t) { KG.skip = t.checked; },
+  tab(t) { setTab(t.dataset.tab); if (isMobile() && S.snap === 'min') setSnap('mid'); },
+  async sample() { mergeFacilities(SAMPLE); if (!S.start) { S.start = { ...SAMPLE_START }; saveAll(); } toast('高松市の架空サンプル6件をロードしました', 'ok'); afterFacChange(true); },
+  sampleCsv() {
+    const rows = [['事業所番号', '事業所名', '法人名', 'サービス種別', '住所', '電話番号', '緯度', '経度', '定員'], ...SAMPLE.map(f => [f.id, f.name, f.corp, f.service, f.address, f.tel, f.lat, f.lng, f.capacity])];
+    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'sample_takamatsu.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  },
+  clearFac() { if (!S.facilities.length || !confirm('読み込み済みの事業所データと訪問リストをすべて削除します。よろしいですか？')) return; S.facilities = []; S.visit = []; S.selected = null; S.checked.clear(); rebuildIndex(); saveFac(); afterFacChange(false); },
+  async geoFill() {
+    if (!isGM()) return toast('座標の補完にはAPIキー設定（Geocoding API）が必要です', 'warn');
+    const list = filtered().filter(f => !hasCoord(f)); if (!list.length) return toast('表示中の事業所はすべて座標があります');
+    toast(`${Math.min(80, list.length)}件の座標を取得中…`); const n = await fillCoords(list); toast(`${n}件の座標を補完しました`, n ? 'ok' : 'warn'); afterFacChange(false);
+  },
+  more() { S.shown += 100; renderFacList(); },
+  bulkAdd() { for (const id of [...S.checked]) { if (S.visit.length >= MAX_STOPS) { toast(`最大${MAX_STOPS}件までです`, 'warn'); break; } if (!S.visit.includes(id)) addVisit(id); } S.checked.clear(); renderFacList(); },
+  chk(t, id) { t.checked ? S.checked.add(id) : S.checked.delete(id); renderFacList(); },
+  open(t, id) { selectFacility(id, true); },
+  toggle(t, id) { S.visit.includes(id) ? removeVisit(id) : addVisit(id); },
+  startmode(t) { S.settings.startMode = t.dataset.v; saveAll(); renderStart(); },
+  gps() { return useGPS(); },
+  locate() { setTab('route'); return useGPS(); },
+  async addrSearch() {
+    const q = $('#startQ').value.trim(); if (!q) return toast('住所を入力してください', 'warn');
+    try { const g = await geocode(q); setStart({ type: 'address', label: g.label || q, lat: g.lat, lng: g.lng }); toast('出発地を設定しました', 'ok'); } catch (e) { toast(e.message + '（候補リストの事業所を選ぶこともできます）', 'error'); }
+  },
+  pickStart(t) { const f = F.get(t.dataset.id); if (f) { setStart({ type: 'facility', label: f.name, lat: f.lat, lng: f.lng, id: f.id }); $('#startQ').value = ''; renderSuggest(); } },
+  setStartFac(t, id) { const f = F.get(id); if (!hasCoord(f)) return toast('座標がありません', 'warn'); setStart({ type: 'facility', label: f.name, lat: f.lat, lng: f.lng, id: f.id }); toast('出発地に設定しました', 'ok'); },
+  rtmode(t) { S.settings.roundTrip = t.dataset.v === '1'; S.route = null; saveAll(); renderAll(); renderMap(false); },
+  up(t, id) { const i = S.visit.indexOf(id); moveVisit(i, i - 1); },
+  down(t, id) { const i = S.visit.indexOf(id); moveVisit(i, i + 1); },
+  del(t, id) { removeVisit(id); },
+  clearVisit() { if (S.visit.length && confirm('訪問リストを空にしますか？')) { S.visit = []; visitChanged(); } },
+  calcOpt() { return calcRoute(true); }, calcKeep() { return calcRoute(false); },
+  print() { return doPrint(); },
+  async share() {
+    if (!S.visit.length) return toast('訪問リストが空です', 'warn'); const t = shareText();
+    if (navigator.share) { try { await navigator.share({ title: '訪問ルート', text: t }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    toast(await copyText(t) ? 'ルートをクリップボードにコピーしました' : 'コピーできませんでした', 'ok');
+  },
+  async kk(t, id) { const n = numOf(F.get(id) || { id }); if (await copyText(n)) toast(`事業所番号 ${n} をコピーしました。公表システムの検索欄に貼り付けてください`, 'ok'); },
+  async copyId(t, id) { toast(await copyText(numOf(F.get(id) || { id })) ? '事業所番号をコピーしました' : 'コピーできませんでした', 'ok'); },
+  fitMap() { renderMap(true); }, zoomIn() { MAP.zoom(1.5); }, zoomOut() { MAP.zoom(1 / 1.5); },
+  keyDlg() { openKeyDlg(); }, keyClose() { $('#keyDlg').close(); },
+  keySave() {
+    const key = $('#keyVal').value.trim(); if (!/^[A-Za-z0-9_\-]{20,}$/.test(key)) return toast('APIキーの形式が正しくありません', 'error');
+    S.keys.push({ name: $('#keyName').value.trim() || 'キー' + (S.keys.length + 1), key }); LS.set('keys', S.keys); LS.set('activeKey', S.keys.length - 1); LS.set('preview', false); location.reload();
+  },
+  keyUse(t) { LS.set('activeKey', Number(t.value)); LS.set('preview', false); location.reload(); },
+  keyDel(t) { const i = Number(t.dataset.i); S.keys.splice(i, 1); LS.set('keys', S.keys); const a = S.activeKey; LS.set('activeKey', a > i ? a - 1 : (a === i ? 0 : a)); if (a === i) { LS.set('preview', true); location.reload(); } else { S.activeKey = LS.get('activeKey', 0); renderKeys(); } },
+  keyPreview() { LS.set('preview', true); location.reload(); }
+};
+
+function bindEvents() {
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]'); if (!t || !ACT[t.dataset.act]) return;
+    if (t.dataset.act === 'keyUse' && e.target.tagName !== 'INPUT') return;
+    const li = t.closest('[data-id]'); ACT[t.dataset.act](t, li ? li.dataset.id : undefined, e);
+  });
+  $('#q').addEventListener('input', e => { S.q = e.target.value; S.shown = 100; renderFacList(); renderMap(false); });
+  $('#svc').addEventListener('change', e => { S.svc = e.target.value; S.shown = 100; renderFacList(); renderMap(false); });
+  $('#startQ').addEventListener('input', renderSuggest);
+  $('#startTime').addEventListener('change', e => { S.settings.startTime = e.target.value || '09:00'; saveAll(); renderVisit(); renderPrint(); });
+  $('#dwell').addEventListener('change', e => { S.settings.dwell = clamp(Number(e.target.value) || 0, 0, 480); saveAll(); renderVisit(); renderPrint(); });
+  $('#csvFile').addEventListener('change', e => { importFiles([...e.target.files]); e.target.value = ''; });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => importFiles([...e.dataTransfer.files]));
+  addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { if (!e.target.closest('#drop')) { e.preventDefault(); if (e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]); } });
+  $('#keyShow').addEventListener('change', e => { $('#keyVal').type = e.target.checked ? 'text' : 'password'; });
+  addEventListener('beforeprint', () => { renderPrint(); if (MAP) { MAP.resize(); renderMap(true); } });
+  addEventListener('afterprint', () => { document.body.classList.remove('printing'); if (MAP) { MAP.resize(); renderMap(true); } });
+}
+
+/* ---------------- 起動 ---------------- */
+async function boot() {
+  buildPrintCss(); rebuildIndex(); bindEvents(); initSheet(); initDragSort();
+  $('#startTime').value = S.settings.startTime; $('#dwell').value = S.settings.dwell;
+  S.visit = S.visit.filter(id => F.has(id)); renderSvcOptions();
+  if (isLive()) {
+    try { await loadGoogle(S.keys[S.activeKey].key); await GMap.init($('#mapCanvas')); MAP = GMap; }
+    catch (e) { S.gmFailed = true; toast(e.message, 'error'); }
+  }
+  if (!MAP) { PMap.init($('#mapCanvas')); MAP = PMap; }
+  setSnap('mid'); setTab(S.visit.length ? 'route' : 'fac'); renderKg();
+  renderAll(); renderMap(true); setTimeout(() => renderMap(true), 300);
+  if (!S.keys.length && LS.get('preview', null) === null) { LS.set('preview', true); openKeyDlg(); }
+}
+boot();
+</script>
+</body>
+</html>
