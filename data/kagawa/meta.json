@@ -1,0 +1,172 @@
+{
+ "name": "香川県内の介護保険サービス指定事業所一覧（令和８年１月１日現在）",
+ "updated": "2026-01-15T17:31:29.317+09:00",
+ "page": "https://opendata.pref.kagawa.lg.jp/dataset/908.html",
+ "fetchedAt": "2026-12-06 22:10",
+ "checkedAt": "2026-12-06 22:10",
+ "license": "CC BY（出典：香川県オープンデータ）",
+ "res": [
+  {
+   "name": "01_訪問介護.csv",
+   "svc": "訪問介護",
+   "url": "data/kagawa/01.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/1/9/_/01_____.csv"
+  },
+  {
+   "name": "02_訪問入浴介護.csv",
+   "svc": "訪問入浴介護",
+   "url": "data/kagawa/02.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/0/_/02_______.csv"
+  },
+  {
+   "name": "03_訪問看護.csv",
+   "svc": "訪問看護",
+   "url": "data/kagawa/03.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/1/_/03_____.csv"
+  },
+  {
+   "name": "04_訪問リハビリテーション.csv",
+   "svc": "訪問リハビリテーション",
+   "url": "data/kagawa/04.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/2/_/04____________.csv"
+  },
+  {
+   "name": "05_通所介護.csv",
+   "svc": "通所介護",
+   "url": "data/kagawa/05.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/3/_/05_____.csv"
+  },
+  {
+   "name": "06_通所リハビリテーション.csv",
+   "svc": "通所リハビリテーション",
+   "url": "data/kagawa/06.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/5/_/06____________.csv"
+  },
+  {
+   "name": "07_短期入所生活介護.csv",
+   "svc": "短期入所生活介護",
+   "url": "data/kagawa/07.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/6/_/07_________.csv"
+  },
+  {
+   "name": "08_短期入所療養介護.csv",
+   "svc": "短期入所療養介護",
+   "url": "data/kagawa/08.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/7/_/08_________.csv"
+  },
+  {
+   "name": "09_特定施設入居者生活介護.csv",
+   "svc": "特定施設入居者生活介護",
+   "url": "data/kagawa/09.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/8/_/09____________.csv"
+  },
+  {
+   "name": "10_福祉用具貸与.csv",
+   "svc": "福祉用具貸与",
+   "url": "data/kagawa/10.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/2/9/_/10_______.csv"
+  },
+  {
+   "name": "11_特定福祉用具販売.csv",
+   "svc": "特定福祉用具販売",
+   "url": "data/kagawa/11.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/0/_/11_________.csv"
+  },
+  {
+   "name": "12_介護老人福祉施設.csv",
+   "svc": "介護老人福祉施設",
+   "url": "data/kagawa/12.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/1/_/12_________.csv"
+  },
+  {
+   "name": "13_介護老人保健施設.csv",
+   "svc": "介護老人保健施設",
+   "url": "data/kagawa/13.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/2/_/13_________.csv"
+  },
+  {
+   "name": "14_介護医療院.csv",
+   "svc": "介護医療院",
+   "url": "data/kagawa/14.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/3/_/14______.csv"
+  },
+  {
+   "name": "15_居宅介護支援.csv",
+   "svc": "居宅介護支援",
+   "url": "data/kagawa/15.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/4/_/15_______.csv"
+  },
+  {
+   "name": "16_介護予防支援.csv",
+   "svc": "介護予防支援",
+   "url": "data/kagawa/16.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/5/_/16_______.csv"
+  },
+  {
+   "name": "17_定期巡回・随時対応型訪問介護看護.csv",
+   "svc": "定期巡回・随時対応型訪問介護看護",
+   "url": "data/kagawa/17.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/6/_/17_________________.csv"
+  },
+  {
+   "name": "18_夜間対応型訪問介護.csv",
+   "svc": "夜間対応型訪問介護",
+   "url": "data/kagawa/18.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/7/_/18__________.csv"
+  },
+  {
+   "name": "19_地域密着型通所介護.csv",
+   "svc": "地域密着型通所介護",
+   "url": "data/kagawa/19.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/8/_/19__________.csv"
+  },
+  {
+   "name": "20_認知症対応型通所介護.csv",
+   "svc": "認知症対応型通所介護",
+   "url": "data/kagawa/20.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/3/9/_/20___________.csv"
+  },
+  {
+   "name": "21_小規模多機能型居宅介護.csv",
+   "svc": "小規模多機能型居宅介護",
+   "url": "data/kagawa/21.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/0/_/21____________.csv"
+  },
+  {
+   "name": "22_認知症対応型共同生活介護.csv",
+   "svc": "認知症対応型共同生活介護",
+   "url": "data/kagawa/22.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/1/_/22_____________.csv"
+  },
+  {
+   "name": "23_地域密着型特定施設入所者生活介護.csv",
+   "svc": "地域密着型特定施設入所者生活介護",
+   "url": "data/kagawa/23.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/2/_/23_________________.csv"
+  },
+  {
+   "name": "24_地域密着型介護老人福祉施設入所者生活介護.csv",
+   "svc": "地域密着型介護老人福祉施設入所者生活介護",
+   "url": "data/kagawa/24.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/3/_/24_____________________.csv"
+  },
+  {
+   "name": "25_看護小規模多機能型居宅介護.csv",
+   "svc": "看護小規模多機能型居宅介護",
+   "url": "data/kagawa/25.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/4/_/25______________.csv"
+  },
+  {
+   "name": "26_総合事業（第1号訪問事業）.csv",
+   "svc": "総合事業（第1号訪問事業）",
+   "url": "data/kagawa/26.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/5/_/26_______1______.csv"
+  },
+  {
+   "name": "27_総合事業（第1号通所事業）.csv",
+   "svc": "総合事業（第1号通所事業）",
+   "url": "data/kagawa/27.csv",
+   "source": "https://opendata.pref.kagawa.lg.jp/fs/2/0/9/4/6/_/27_______1______.csv"
+  }
+ ]
+}
